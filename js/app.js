@@ -148,12 +148,15 @@ function examMenu() {
     <button class="card main" data-x="60"><h3>Préliminaire : 60 questions, 60 min</h3><span>50 questions de la banque et 10 questions générées</span></button>
     <button class="card" data-x="150"><h3>Nationale : 150 questions, 120 min</h3><span>125 questions de la banque et 25 questions générées</span></button>
     <button class="card" data-x="30"><h3>Express : 30 questions, 25 min</h3><span>Pour un entraînement rapide</span></button>
+    <button class="card" data-x="40"><h3>Avancé (HCIP) : 40 questions, 40 min</h3><span>Centres de données, sécurité, routage avancé et dépannage</span></button>
   </div>
   ${DB.exams.length ? `<h2>Vos derniers examens</h2><table><thead><tr><th>Date</th><th>Examen</th><th>Note</th></tr></thead><tbody>${DB.exams.slice(-10).reverse().map(e => `<tr><td>${esc(e.d)}</td><td>${esc(e.mode)}</td><td><b>${e.score}</b>/1000</td></tr>`).join("")}</tbody></table>` : ""}`;
   app.querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
-    const n = +b.dataset.x, g = Math.round(n / 6), keys = Object.keys(window.GENERATORS);
-    const list = shuffle(prepBank(shuffle(BANK).slice(0, n - g)).concat(Array.from({length: g}, () => genQ(keys))));
-    startQuiz(list, {exam: true, minutes: {60: 60, 150: 120, 30: 25}[n], label: `Examen ${n}`});
+    const n = +b.dataset.x, g = Math.round(n / 6), adv = n === 40, ADV = ["DCN", "Security", "Advanced Routing", "SDN & DCN", "WAN & Security", "Troubleshooting"];
+    const keys = adv ? window.GEN_LIST.filter(x => ADV.includes(x[2])).map(x => x[0]) : Object.keys(window.GENERATORS);
+    const pool = adv ? BANK.filter(q => ADV.includes(q.t)) : BANK;
+    const list = shuffle(prepBank(shuffle(pool).slice(0, n - g)).concat(Array.from({length: g}, () => genQ(keys))));
+    startQuiz(list, {exam: true, minutes: {60: 60, 150: 120, 30: 25, 40: 40}[n], label: adv ? "Examen avancé" : `Examen ${n}`});
   });
 }
 
