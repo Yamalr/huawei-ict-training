@@ -1,0 +1,14 @@
+{
+  "name": "Entraînement Huawei ICT Network",
+  "short_name": "ICT Network",
+  "description": "Entraînement à la piste Network de la Huawei ICT Competition, utilisable hors ligne.",
+  "start_url": "./#accueil",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c7000b",
+  "lang": "fr",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
