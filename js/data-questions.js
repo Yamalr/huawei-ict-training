@@ -3640,5 +3640,863 @@ window.QUESTIONS = [
 0
 ],
 "e": "Un côté en half-duplex et l'autre en full-duplex provoque collisions tardives et erreurs."
+},
+{
+"t": "Troubleshooting",
+"q": "PC1 (VLAN 10) cannot ping its gateway 192.168.10.254 on a Huawei Layer 3 switch. On the access switch the uplink is: port link-type trunk / port trunk allow-pass vlan 20. What is the fault?",
+"o": [
+"VLAN 10 is not allowed on the trunk",
+"The gateway must be .1",
+"The access port must be hybrid",
+"STP is blocking all ports"
+],
+"a": [
+0
+],
+"e": "Le trunk ne laisse passer que le VLAN 20 : ajoutez port trunk allow-pass vlan 10."
+},
+{
+"t": "Troubleshooting",
+"q": "Interface Vlanif20 stays in the down state on SW1 although it has an IP address. What is the most likely cause?",
+"o": [
+"No active port belongs to VLAN 20 on SW1",
+"The IP address is private",
+"OSPF is not configured",
+"DHCP is disabled"
+],
+"a": [
+0
+],
+"e": "Une Vlanif ne monte que si au moins un port actif (access ou trunk autorisant le VLAN) appartient au VLAN."
+},
+{
+"t": "Troubleshooting",
+"q": "A router sub-interface has dot1q termination vid 10 and the correct IP address, but PCs in VLAN 10 cannot reach it. Which command is probably missing?",
+"o": [
+"arp broadcast enable",
+"undo shutdown on the PC",
+"stp edged-port enable",
+"ip routing"
+],
+"a": [
+0
+],
+"e": "Sans arp broadcast enable, la sous-interface ne répond pas aux requêtes ARP diffusées."
+},
+{
+"t": "Troubleshooting",
+"q": "R1 can ping R2's interface 10.1.12.2, but PC1 behind R1 cannot ping PC2 behind R2. R1 has a static route to PC2's network. What is the most likely missing piece?",
+"o": [
+"A return route on R2 toward PC1's network",
+"A route on R1 toward 10.1.12.0/24",
+"An ACL permitting ICMP",
+"A VLAN on R1"
+],
+"a": [
+0
+],
+"e": "Le trafic doit être routé dans les deux sens : R2 doit savoir joindre le réseau de PC1."
+},
+{
+"t": "Troubleshooting",
+"q": "display ospf peer brief shows the neighbor in the 2-Way state on an Ethernet segment with four routers. Both are DROther. What does this mean?",
+"o": [
+"It is normal: DROthers stay in 2-Way with each other",
+"Authentication is wrong",
+"The areas are different",
+"The MTU is wrong"
+],
+"a": [
+0
+],
+"e": "Sur un réseau broadcast, deux DROther restent en 2-Way ; ils sont Full avec le DR et le BDR."
+},
+{
+"t": "Troubleshooting",
+"q": "Two routers never see each other in display ospf peer. R1 has ospf timer hello 10 and R2 has ospf timer hello 5 on the link. What is the fix?",
+"o": [
+"Set the same Hello (and Dead) interval on both sides",
+"Change the Router IDs",
+"Use area 1",
+"Restart the routers"
+],
+"a": [
+0
+],
+"e": "Les intervalles Hello et Dead doivent être identiques pour former un voisinage."
+},
+{
+"t": "Troubleshooting",
+"q": "After changing the OSPF Router ID with ospf 1 router-id 9.9.9.9, display ospf brief still shows the old Router ID. Why?",
+"o": [
+"The new Router ID takes effect only after reset ospf process",
+"The command is wrong",
+"Router IDs cannot be changed",
+"OSPF must be disabled first with undo ospf"
+],
+"a": [
+0
+],
+"e": "Il faut reset ospf process (ou redémarrer) pour appliquer le nouveau Router ID."
+},
+{
+"t": "Troubleshooting",
+"q": "Internal users cannot browse the Internet. R1 has nat outbound 2000 on GE0/0/2 (Internet side) and ACL 2000 permits 192.168.0.0 0.0.255.255. display ip routing-table shows no 0.0.0.0/0 route. What is the fault?",
+"o": [
+"The default route toward the ISP is missing",
+"Easy IP needs an address group",
+"The ACL must be advanced",
+"NAT must be on the LAN interface"
+],
+"a": [
+0
+],
+"e": "Sans route par défaut, les paquets vers Internet ne sortent pas : ip route-static 0.0.0.0 0 <passerelle du FAI>."
+},
+{
+"t": "Troubleshooting",
+"q": "nat outbound 2000 is configured on the LAN interface GE0/0/1 instead of the Internet interface GE0/0/2. What happens?",
+"o": [
+"Internet traffic is not translated, so users cannot reach the Internet",
+"Everything works",
+"Only DNS fails",
+"The router reboots"
+],
+"a": [
+0
+],
+"e": "La NAT sortante se place sur l'interface de sortie vers Internet."
+},
+{
+"t": "Troubleshooting",
+"q": "PCs in VLAN 30 get no address. The DHCP server 10.1.1.10 is in another network. Vlanif30 has dhcp select relay and dhcp relay server-ip 10.1.1.10. The server has no route to 192.168.30.0/24. What is the fault?",
+"o": [
+"The server cannot send its replies back to the relay",
+"The relay needs dhcp select global",
+"PCs need a static IP",
+"DHCP uses TCP"
+],
+"a": [
+0
+],
+"e": "Le serveur répond à l'adresse du relais (la Vlanif30) : il lui faut une route de retour vers 192.168.30.0/24."
+},
+{
+"t": "Troubleshooting",
+"q": "DHCP clients on a switch get addresses from a wrong network. A user has connected a home router to the LAN. Which feature prevents this?",
+"o": [
+"DHCP snooping with a trusted uplink port",
+"Port mirroring",
+"LLDP",
+"Eth-Trunk"
+],
+"a": [
+0
+],
+"e": "Avec DHCP snooping, seules les réponses DHCP reçues sur les ports trusted sont acceptées."
+},
+{
+"t": "Troubleshooting",
+"q": "An Ethernet loop has been created between two access switches and the network is saturated. display stp shows STP disabled globally. What should be done first?",
+"o": [
+"Enable STP (or RSTP/MSTP) on the switches",
+"Add more VLANs",
+"Disable all trunks",
+"Increase MAC aging time"
+],
+"a": [
+0
+],
+"e": "Sans spanning tree, une boucle provoque une tempête de diffusion. Activez STP (stp enable, puis le mode voulu)."
+},
+{
+"t": "Troubleshooting",
+"q": "An edge port configured with stp edged-port enable went into the error-down state after a user plugged in a small switch. Which feature caused this?",
+"o": [
+"BPDU protection",
+"Root protection",
+"Loop protection",
+"Port isolation"
+],
+"a": [
+0
+],
+"e": "La protection BPDU coupe un port de bordure qui reçoit un BPDU. Il faut ensuite le réactiver (shutdown / undo shutdown ou récupération automatique)."
+},
+{
+"t": "Troubleshooting",
+"q": "MSTP is configured on three switches, but traffic for VLAN 30 does not follow instance 2. One switch shows region name rg1, the others RG1. What is the problem?",
+"o": [
+"The region names differ (case-sensitive), so the switches are in different regions",
+"The revision level must be 0",
+"Instance 2 cannot carry VLAN 30",
+"MSTP needs a router"
+],
+"a": [
+0
+],
+"e": "Nom de région, niveau de révision et table VLAN-instance doivent être identiques ; le nom tient compte des majuscules."
+},
+{
+"t": "Troubleshooting",
+"q": "After configuring the MSTP region, display stp region-configuration still shows no instances. Which command was forgotten?",
+"o": [
+"active region-configuration",
+"stp enable",
+"save",
+"stp instance 1 root primary"
+],
+"a": [
+0
+],
+"e": "La configuration de région ne s'applique qu'après active region-configuration."
+},
+{
+"t": "Troubleshooting",
+"q": "VRRP: both SW1 and SW2 show the Master state for group 10. What is a likely cause?",
+"o": [
+"The VRRP advertisements do not reach the other switch (VLAN not carried between them)",
+"Both have priority 100",
+"Preemption is enabled",
+"The virtual IP is .254"
+],
+"a": [
+0
+],
+"e": "Si les annonces VRRP ne passent pas (VLAN absent du lien entre les deux), chacun se croit seul et devient Master."
+},
+{
+"t": "Troubleshooting",
+"q": "VRRP group 10: SW1 has priority 120 and tracks its uplink with reduced 10; SW2 has priority 115 and vrrp vrid 10 preempt-mode disable. SW1's uplink fails. Which switch is Master?",
+"o": [
+"SW1 stays Master, because SW2 cannot preempt",
+"SW2 becomes Master immediately",
+"Both become Master",
+"Neither: the group goes down"
+],
+"a": [
+0
+],
+"e": "La priorité de SW1 tombe à 110, sous celle de SW2 (115), mais SW2 a la préemption désactivée : il ne prend pas la main tant que SW1 reste en vie. La préemption est active par défaut ; ici elle a été désactivée."
+},
+{
+"t": "Troubleshooting",
+"q": "An Eth-Trunk in LACP mode stays down. On SW1 it is mode lacp, on SW2 mode manual. What is the fault?",
+"o": [
+"The working modes differ on the two ends",
+"The members are in VLAN 1",
+"LACP needs 4 links",
+"The trunk needs an IP address"
+],
+"a": [
+0
+],
+"e": "Les deux extrémités doivent utiliser le même mode (LACP des deux côtés)."
+},
+{
+"t": "Troubleshooting",
+"q": "A port cannot be added to Eth-Trunk 1: the switch reports a configuration conflict. What should you do?",
+"o": [
+"Remove the existing configuration (VLAN, port type…) from the member port first",
+"Reboot the switch",
+"Use a different VLAN",
+"Enable STP on the port"
+],
+"a": [
+0
+],
+"e": "Un port membre ne doit garder aucune configuration propre avant d'être ajouté."
+},
+{
+"t": "Troubleshooting",
+"q": "An advanced ACL 3000 with only rule 5 deny ip source 192.168.30.0 0.0.0.255 destination 192.168.10.0 0.0.0.255 is applied with traffic-filter inbound on Vlanif30. VLAN 30 users can still reach the Internet. Is this expected?",
+"o": [
+"Yes: with traffic-filter, packets that match no rule are permitted",
+"No: the implicit rule denies everything",
+"No: ACL 3000 cannot be used on a Vlanif",
+"Yes, because ICMP is never filtered"
+],
+"a": [
+0
+],
+"e": "Avec traffic-filter, ce qui ne correspond à aucune règle passe. Seul le trafic vers 192.168.10.0/24 est bloqué."
+},
+{
+"t": "Troubleshooting",
+"q": "SSH to a router fails although stelnet server enable and a local user exist. The VTY lines have authentication-mode password. What should be changed?",
+"o": [
+"Set authentication-mode aaa on the VTY lines",
+"Enable telnet server",
+"Use port 23",
+"Disable the RSA keys"
+],
+"a": [
+0
+],
+"e": "Pour authentifier les utilisateurs locaux AAA en SSH, les lignes VTY doivent être en authentication-mode aaa (et protocol inbound ssh ou all)."
+},
+{
+"t": "Troubleshooting",
+"q": "A Fit AP shows the fault state in display ap all and never goes online. The AC uses ap auth-mode mac-auth. What should be checked first?",
+"o": [
+"That the AP MAC address is added on the AC and the AP can reach the AC (management VLAN, CAPWAP source, DHCP)",
+"The SSID name",
+"The WPA2 password",
+"The radio channel"
+],
+"a": [
+0
+],
+"e": "Une borne non autorisée ou qui n'atteint pas l'AC (VLAN de gestion, adresse IP, source CAPWAP) ne passe pas en état normal."
+},
+{
+"t": "Troubleshooting",
+"q": "IPv6 hosts on R1's LAN only have link-local addresses although R1's interface has 2001:DB8:1::1/64. What is missing?",
+"o": [
+"undo ipv6 nd ra halt on the LAN interface",
+"ipv6 route-static",
+"OSPFv3",
+"A DHCPv4 server"
+],
+"a": [
+0
+],
+"e": "Les RA sont désactivées par défaut sur les interfaces Huawei : sans elles, pas de SLAAC."
+},
+{
+"t": "Troubleshooting",
+"q": "OSPF routes from area 1 do not appear in area 2. Area 2's ABR is connected only to area 1. What is the problem?",
+"o": [
+"Area 2 is not connected to the backbone area 0",
+"Area 2 must be a stub area",
+"OSPF cannot have three areas",
+"The Router IDs are too high"
+],
+"a": [
+0
+],
+"e": "Toute aire doit toucher l'aire 0 (sinon un lien virtuel est nécessaire)."
+},
+{
+"t": "Troubleshooting",
+"q": "Neighbors in area 1 do not come up after stub was added on the ABR only. What is the fix?",
+"o": [
+"Configure stub on all routers in area 1",
+"Remove the backbone area",
+"Use stub no-summary on all routers",
+"Change the Hello interval"
+],
+"a": [
+0
+],
+"e": "Le type d'aire est vérifié dans les Hello : tous les routeurs de l'aire doivent avoir stub (no-summary seulement sur l'ABR)."
+},
+{
+"t": "Troubleshooting",
+"q": "A static route ip route-static 10.0.0.0 8 192.168.99.2 does not appear in the routing table. What is the most likely reason?",
+"o": [
+"The next hop 192.168.99.2 is not reachable",
+"Static routes are hidden by default",
+"The mask is invalid",
+"OSPF has a lower preference"
+],
+"a": [
+0
+],
+"e": "Une route statique n'est installée que si son saut suivant est joignable par une autre route (souvent directe)."
+},
+{
+"t": "Troubleshooting",
+"q": "A PC has IP 192.168.1.50/24 and gateway 192.168.2.1. It can reach local hosts but not other networks. What is wrong?",
+"o": [
+"The gateway is not in the PC's subnet",
+"The mask is too large",
+"DNS is missing",
+"The switch port is a trunk"
+],
+"a": [
+0
+],
+"e": "La passerelle doit être dans le même sous-réseau que le PC, par exemple 192.168.1.254."
+},
+{
+"t": "Troubleshooting",
+"q": "Two PCs in the same VLAN cannot ping each other, but both reach the gateway. Both ports have port-isolate enable. Why?",
+"o": [
+"Port isolation blocks Layer 2 traffic between isolated ports",
+"The gateway is down",
+"STP is blocking",
+"VLAN 1 is used"
+],
+"a": [
+0
+],
+"e": "Les ports isolés d'un même groupe ne communiquent pas entre eux, seulement avec les ports non isolés comme le lien montant."
+},
+{
+"t": "Troubleshooting",
+"q": "After a reboot, a switch lost all its configuration. What was most likely forgotten?",
+"o": [
+"save",
+"display current-configuration",
+"return",
+"undo shutdown"
+],
+"a": [
+0
+],
+"e": "Sans save, la configuration en cours est perdue au redémarrage."
+},
+{
+"t": "Troubleshooting",
+"q": "BGP peers stay in the Active state. What is a common cause?",
+"o": [
+"The TCP session on port 179 cannot be established (wrong peer address, no route, or wrong AS number)",
+"OSPF is not running",
+"The network command is missing",
+"The peers are in the same VLAN"
+],
+"a": [
+0
+],
+"e": "Active signifie que la connexion TCP 179 échoue : vérifiez l'adresse du voisin, sa joignabilité et le numéro d'AS."
+},
+{
+"t": "Routing",
+"q": "Which OSPF area type blocks Type 5 LSAs but allows a local ASBR to inject external routes as Type 7?",
+"o": [
+"Stub",
+"Totally stub",
+"NSSA",
+"Backbone"
+],
+"a": [
+2
+],
+"e": "La NSSA accepte un ASBR local : ses routes externes circulent en LSA 7, que l'ABR convertit en LSA 5."
+},
+{
+"t": "Routing",
+"q": "What does a totally stub area receive from its ABR?",
+"o": [
+"Only a default route (Type 3)",
+"All Type 3 and Type 5 LSAs",
+"Only Type 5 LSAs",
+"Nothing"
+],
+"a": [
+0
+],
+"e": "stub no-summary sur l'ABR : ni LSA 3 détaillées, ni LSA 4 et 5, seulement une route par défaut."
+},
+{
+"t": "Routing",
+"q": "Which LSA type does an ABR use to tell other areas how to reach an ASBR?",
+"o": [
+"Type 2",
+"Type 3",
+"Type 4",
+"Type 7"
+],
+"a": [
+2
+],
+"e": "LSA 4 (ASBR Summary)."
+},
+{
+"t": "Routing",
+"q": "Where is the abr-summary command configured?",
+"o": [
+"In the area view on the ABR",
+"On every interface",
+"In the BGP view",
+"On the ASBR only"
+],
+"a": [
+0
+],
+"e": "abr-summary agrège les routes d'une aire avant de les annoncer aux autres aires."
+},
+{
+"t": "Routing",
+"q": "What is the purpose of an OSPF virtual link?",
+"o": [
+"To connect a non-backbone area to area 0 through a transit area",
+"To encrypt OSPF packets",
+"To connect two AS",
+"To replace the DR"
+],
+"a": [
+0
+],
+"e": "Le lien virtuel traverse une aire de transit pour relier une aire isolée à l'aire 0."
+},
+{
+"t": "Routing",
+"q": "Which command imports static routes into OSPF only for prefixes listed in ip-prefix P1?",
+"o": [
+"import-route static route-policy RP (with RP matching ip-prefix P1)",
+"import-route static ip-prefix P1",
+"network static P1",
+"redistribute static P1"
+],
+"a": [
+0
+],
+"e": "La route-policy appelle l'ip-prefix avec if-match ip-prefix P1."
+},
+{
+"t": "Routing",
+"q": "What happens to routes that match no node of a route-policy?",
+"o": [
+"They are denied",
+"They are permitted",
+"They get cost 0",
+"They are summarized"
+],
+"a": [
+0
+],
+"e": "Une route-policy se termine par un refus implicite."
+},
+{
+"t": "Routing",
+"q": "Which ip-prefix matches 10.1.0.0/16 and all longer prefixes inside it up to /24?",
+"o": [
+"ip ip-prefix P index 10 permit 10.1.0.0 16 greater-equal 16 less-equal 24",
+"ip ip-prefix P index 10 permit 10.1.0.0 24",
+"ip ip-prefix P index 10 deny 10.1.0.0 16",
+"ip ip-prefix P index 10 permit 0.0.0.0 0 less-equal 32"
+],
+"a": [
+0
+],
+"e": "greater-equal et less-equal fixent la plage de longueurs de masque acceptées."
+},
+{
+"t": "Routing",
+"q": "Which BGP state means the session is up and routes can be exchanged?",
+"o": [
+"Idle",
+"Active",
+"OpenConfirm",
+"Established"
+],
+"a": [
+3
+],
+"e": "Idle, Connect, Active, OpenSent, OpenConfirm, Established."
+},
+{
+"t": "Routing",
+"q": "Which statement about IBGP is correct?",
+"o": [
+"Routes learned from an IBGP peer are not advertised to other IBGP peers (split horizon), so a full mesh or route reflectors are needed",
+"IBGP is used between different AS",
+"IBGP uses UDP",
+"IBGP peers must be directly connected"
+],
+"a": [
+0
+],
+"e": "Règle de l'horizon partagé IBGP : maillage complet ou réflecteurs de routes."
+},
+{
+"t": "Routing",
+"q": "Which BGP attribute is used first by default (on Huawei) when comparing routes, before AS_PATH length?",
+"o": [
+"Preferred value and Local_Pref (higher is better)",
+"MED",
+"Origin",
+"Router ID"
+],
+"a": [
+0
+],
+"e": "Ordre simplifié : valeur préférée, Local_Pref, routes locales, AS_PATH le plus court, Origin, MED, EBGP avant IBGP, coût IGP, Router ID."
+},
+{
+"t": "Routing",
+"q": "Which feature quickly detects a link failure (in milliseconds) to speed up OSPF, static routes or VRRP?",
+"o": [
+"BFD",
+"LLDP",
+"SNMP",
+"NTP"
+],
+"a": [
+0
+],
+"e": "BFD détecte la panne bien plus vite que les Hello des protocoles."
+},
+{
+"t": "Switching",
+"q": "In MSTP, which instance always exists and carries the VLANs not mapped elsewhere?",
+"o": [
+"Instance 0 (CIST/IST)",
+"Instance 1",
+"Instance 4094",
+"Instance 16"
+],
+"a": [
+0
+],
+"e": "Les VLAN non associés restent dans l'instance 0."
+},
+{
+"t": "Switching",
+"q": "Which elements must be identical for MSTP switches to be in the same region? (Choose all that apply)",
+"o": [
+"Region name",
+"Revision level",
+"VLAN-to-instance mapping",
+"Bridge priority"
+],
+"a": [
+0,
+1,
+2
+],
+"e": "La priorité de pont peut différer ; elle sert à élire la racine de chaque instance."
+},
+{
+"t": "Switching",
+"q": "Which command sets SW1 as the root of MSTP instance 2?",
+"o": [
+"stp instance 2 root primary",
+"stp root primary instance 2",
+"spanning-tree mst 2 root primary",
+"stp priority 2"
+],
+"a": [
+0
+],
+"e": "stp instance 2 root primary (ou stp instance 2 priority 0)."
+},
+{
+"t": "Switching",
+"q": "What is QinQ used for?",
+"o": [
+"Adding a second (outer) VLAN tag to carry customer VLANs across a provider network",
+"Encrypting VLANs",
+"Aggregating links",
+"Routing between VLANs"
+],
+"a": [
+0
+],
+"e": "QinQ (802.1ad) empile deux étiquettes : celle du client et celle de l'opérateur."
+},
+{
+"t": "Switching",
+"q": "What does VLANIF-based routing require for the VLANIF to be up?",
+"o": [
+"At least one up port in that VLAN",
+"An OSPF process",
+"A DHCP pool",
+"A loopback address"
+],
+"a": [
+0
+],
+"e": "Voir aussi le dépannage : une Vlanif sans port actif dans le VLAN reste down."
+},
+{
+"t": "Services",
+"q": "What does DHCP option 82 add?",
+"o": [
+"Relay agent information (circuit and remote ID)",
+"The default gateway",
+"The DNS server",
+"The AC address"
+],
+"a": [
+0
+],
+"e": "L'option 82 est ajoutée par le relais ou le commutateur pour identifier le port du client."
+},
+{
+"t": "Services",
+"q": "Which NAT feature allows inside hosts to reach an inside server using its public address?",
+"o": [
+"NAT hairpin (loopback NAT)",
+"Easy IP",
+"NAT ALG",
+"Static routing"
+],
+"a": [
+0
+],
+"e": "La NAT en épingle traduit aussi le trafic interne destiné à l'adresse publique du serveur."
+},
+{
+"t": "Services",
+"q": "In DiffServ, what does the EF PHB provide?",
+"o": [
+"Low delay, low jitter, low loss (for voice)",
+"Best effort",
+"Bulk data",
+"Network control only"
+],
+"a": [
+0
+],
+"e": "EF (DSCP 46) est la classe la plus prioritaire pour la voix."
+},
+{
+"t": "Services",
+"q": "Which queuing method always serves the highest-priority queue first, possibly starving the others?",
+"o": [
+"PQ (Priority Queuing)",
+"WFQ",
+"FIFO",
+"WRR"
+],
+"a": [
+0
+],
+"e": "La file prioritaire stricte sert d'abord la file haute ; on la limite pour ne pas affamer les autres."
+},
+{
+"t": "Services",
+"q": "What does WRED do?",
+"o": [
+"Drops packets randomly before the queue is full to avoid global TCP synchronization",
+"Encrypts packets",
+"Prioritizes voice",
+"Shapes traffic"
+],
+"a": [
+0
+],
+"e": "WRED anticipe la congestion en rejetant quelques paquets, en fonction de leur priorité."
+},
+{
+"t": "IPv6",
+"q": "Which transition technology runs IPv4 and IPv6 at the same time on a device?",
+"o": [
+"Dual stack",
+"NAT64 only",
+"6to4 only",
+"IPv4-only routing"
+],
+"a": [
+0
+],
+"e": "La double pile est la méthode la plus courante ; les tunnels (6to4, ISATAP) et la traduction (NAT64) complètent."
+},
+{
+"t": "IPv6",
+"q": "How does OSPFv3 differ from OSPFv2? (Choose all that apply)",
+"o": [
+"It is enabled per interface rather than with network commands",
+"It uses link-local addresses for neighbor relations",
+"It supports IPv6 prefixes",
+"It no longer uses a Router ID"
+],
+"a": [
+0,
+1,
+2
+],
+"e": "OSPFv3 garde un Router ID IPv4 sur 32 bits."
+},
+{
+"t": "IPv6",
+"q": "Which ICMPv6 message does a router send to advertise its prefix?",
+"o": [
+"Router Advertisement (RA)",
+"Neighbor Solicitation (NS)",
+"Echo Request",
+"Redirect"
+],
+"a": [
+0
+],
+"e": "RA (type 134) ; RS = type 133, NS = 135, NA = 136."
+},
+{
+"t": "SDN & DCN",
+"q": "What is VXLAN mainly used for?",
+"o": [
+"Extending Layer 2 networks over a Layer 3 underlay with a 24-bit segment ID",
+"Encrypting traffic",
+"Replacing STP inside a switch",
+"Assigning IP addresses"
+],
+"a": [
+0
+],
+"e": "VXLAN encapsule les trames dans UDP (port 4789) ; le VNI sur 24 bits permet 16 millions de segments."
+},
+{
+"t": "SDN & DCN",
+"q": "In VXLAN, what is a VTEP?",
+"o": [
+"The device that encapsulates and decapsulates VXLAN packets",
+"A VLAN tag",
+"A routing protocol",
+"A DHCP option"
+],
+"a": [
+0
+],
+"e": "Le VTEP est le point d'entrée et de sortie des tunnels VXLAN."
+},
+{
+"t": "SDN & DCN",
+"q": "Which statement about network telemetry is correct?",
+"o": [
+"Devices push data continuously to a collector, faster and more detailed than SNMP polling",
+"It replaces routing protocols",
+"It only works with Wi-Fi",
+"It uses only Telnet"
+],
+"a": [
+0
+],
+"e": "La télémétrie pousse les mesures (gRPC, par exemple) au lieu d'attendre les interrogations SNMP."
+},
+{
+"t": "WLAN",
+"q": "In Huawei WLAN, what is the role of the AP group?",
+"o": [
+"To apply the same profiles (VAP, regulatory domain, radio) to several APs",
+"To assign IP addresses",
+"To encrypt traffic",
+"To replace the AC"
+],
+"a": [
+0
+],
+"e": "On rattache les bornes à un groupe, et on applique les profils au groupe."
+},
+{
+"t": "WLAN",
+"q": "Which command checks the users connected to the WLAN on an AC?",
+"o": [
+"display station all",
+"display ap all",
+"display vap all",
+"display wlan users"
+],
+"a": [
+0
+],
+"e": "display station all ; display ap all montre l'état des bornes."
+},
+{
+"t": "WLAN",
+"q": "Which Wi-Fi security mode uses an 802.1X RADIUS server instead of a shared password?",
+"o": [
+"WPA2/WPA3-Enterprise",
+"WPA2-PSK",
+"Open",
+"WEP"
+],
+"a": [
+0
+],
+"e": "Le mode Entreprise authentifie chaque utilisateur par 802.1X et un serveur RADIUS."
 }
 ];

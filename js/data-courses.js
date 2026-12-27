@@ -234,7 +234,7 @@ display ip routing-table protocol static</pre>
 <li>Paquets : Hello, DD (description de base), LSR (demande), LSU (mise à jour), LSAck (accusé). Hello vers 224.0.0.5 ; vers le DR et le BDR : 224.0.0.6.</li>
 <li>Hello 10 s et Dead 40 s sur broadcast et P2P (30 s et 120 s sur NBMA).</li>
 <li>États des voisins : Down, Init, 2-Way, ExStart, Exchange, Loading, Full. L'élection du DR a lieu après 2-Way ; sur un réseau broadcast, les DROther restent en 2-Way entre eux et passent en Full avec le DR et le BDR.</li>
-<li><b>Conditions pour devenir voisins</b> : même aire, mêmes intervalles Hello et Dead, même authentification, même masque sur un réseau broadcast, même type d'aire (stub…), Router ID différents, MTU identique pour l'échange DD.</li>
+<li><b>Conditions pour devenir voisins</b> : même aire, mêmes intervalles Hello et Dead, même authentification, même masque sur un réseau broadcast, même type d'aire (stub…), Router ID différents. Huawei ne vérifie pas la MTU par défaut ; avec <code>ospf mtu-enable</code>, une MTU différente bloque les voisins en ExStart ou Exchange.</li>
 <li><b>DR / BDR</b> (réseaux broadcast et NBMA) : priorité la plus haute (1 par défaut, 0 = jamais DR), puis Router ID le plus haut. L'élection n'est pas préemptive.</li>
 <li><b>Coût</b> = bande passante de référence (100 Mbit/s par défaut) / débit, au moins 1. Avec des liens à 1 Gbit/s et plus, augmentez la référence sur tous les routeurs : <code>bandwidth-reference 10000</code>.</li></ul>
 <h3>Types de réseaux</h3><p>Broadcast (Ethernet, DR élu), P2P (PPP, pas de DR), NBMA, P2MP. On peut forcer : <code>ospf network-type p2p</code> sur une liaison Ethernet entre deux routeurs pour éviter l'élection.</p>`},
@@ -269,7 +269,7 @@ display ospf interface
 display ospf lsdb
 display ip routing-table protocol ospf
 reset ospf process                  # relance après un changement de Router ID</pre>
-<h3>Pièges</h3><ul><li>Changer le Router ID ne prend effet qu'après <code>reset ospf process</code>.</li><li>Voisins bloqués en ExStart ou Exchange : MTU différente.</li><li>Une aire non reliée à l'aire 0 ne reçoit pas les routes (lien virtuel nécessaire).</li></ul>`},
+<h3>Pièges</h3><ul><li>Changer le Router ID ne prend effet qu'après <code>reset ospf process</code>.</li><li>Voisins bloqués en ExStart ou Exchange : MTU différente avec <code>ospf mtu-enable</code>, ou Router ID en double.</li><li>Une aire non reliée à l'aire 0 ne reçoit pas les routes (lien virtuel nécessaire).</li></ul>`},
 {t:"Routing", title:"VRRP, RIP, BGP et politiques de routage", html:`
 <h3>VRRP</h3><ul><li>Plusieurs routeurs partagent une adresse IP virtuelle, la passerelle des PC. Le <b>Master</b> (priorité la plus haute, de 1 à 254, 100 par défaut, puis IP la plus haute) répond ; les Backup attendent. Annonces toutes les secondes vers 224.0.0.18 (protocole 112). Adresse MAC virtuelle 0000-5E00-01xx. Préemption activée par défaut.</li></ul>
 <pre>[R1-GigabitEthernet0/0/1] vrrp vrid 1 virtual-ip 192.168.1.254

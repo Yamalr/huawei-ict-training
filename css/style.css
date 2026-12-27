@@ -94,3 +94,5 @@ a.btn,a.card,a.chip{text-decoration:none;display:inline-flex;align-items:center}
 a.card{display:block}
 .logo{flex:none}
 .brand{flex:none}
+
+@media print{.top,.foot,.actions,.chips,nav{display:none!important}body{background:#fff;color:#000}main{padding:0}pre{background:#f4f4f4;color:#000;white-space:pre-wrap;border:1px solid #ccc}a{color:#000;text-decoration:none}h2{break-after:avoid}pre,table{break-inside:avoid}}

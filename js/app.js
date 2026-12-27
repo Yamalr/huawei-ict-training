@@ -30,7 +30,7 @@ function topicStats(t) { const qs = BANK.filter(q => q.t === t); let n = 0, ok =
   qs.forEach(q => { const s = DB.q[q.id]; if (s) { seen++; n += s.n; ok += s.ok; } }); return {total: qs.length, seen, pct: n ? Math.round(ok / n * 100) : 0}; }
 
 /* ---------- Routage ---------- */
-const routes = {accueil: home, examen: examMenu, themes: themes, generateur: genMenu, revision: review, commandes: cli, fiche: sheet, programme: plan, progression: progress, cours: courses, tp: labs};
+const routes = {accueil: home, examen: examMenu, themes: themes, generateur: genMenu, revision: review, commandes: cli, fiche: sheet, programme: plan, progression: progress, cours: courses, tp: labs, memo: memo, simulateur: sim};
 let timerId = null;
 function go() {
   clearInterval(timerId);
@@ -253,7 +253,7 @@ function courses(arg) {
   if (t && list.length) {
     app.innerHTML = `<p><a href="#cours">← Tous les cours</a></p><h1>Cours : ${esc(t)}</h1>
     ${list.map(c => `<article class="lesson"><h2>${esc(c.title)}</h2>${c.html}</article>`).join("")}
-    <div class="actions"><button class="btn" id="read">J'ai lu ce cours</button><a class="btn ghost" href="#themes-${encodeURIComponent(t)}">S'entraîner sur ce thème</a></div>`;
+    <div class="actions"><button class="btn" id="read">J'ai lu ce cours</button><button class="btn ghost" onclick="print()">Imprimer ou PDF</button><a class="btn ghost" href="#themes-${encodeURIComponent(t)}">S'entraîner sur ce thème</a></div>`;
     $("#read").onclick = () => { DB.read[t] = today(); save(); $("#read").textContent = "Cours marqué comme lu"; };
     return;
   }
@@ -302,6 +302,40 @@ function progress() {
   $("#cp").onclick = async () => { try { await navigator.clipboard.writeText($("#exp").value); $("#msg").textContent = "Code copié."; } catch (e) { $("#exp").select(); $("#msg").textContent = "Sélectionnez le texte et copiez-le."; } };
   $("#im").onclick = () => { try { const d = JSON.parse($("#imp").value); if (!d.q) throw 0; DB = d; save(); $("#msg").textContent = "Progression importée."; } catch (e) { $("#msg").textContent = "Code invalide."; } };
   let arm = false; $("#rs").onclick = () => { if (!arm) { arm = true; $("#rs").textContent = "Confirmer l'effacement"; return; } localStorage.removeItem(KEY); DB = {q: {}, gen: {}, exams: [], plan: {}, cli: {}, days: [], read: {}, labs: {}}; progress(); };
+}
+
+/* ---------- Aide-mémoire ---------- */
+function memo() {
+  app.innerHTML = `<h1>Aide-mémoire des valeurs à connaître</h1><p class="lead">Les chiffres et valeurs par défaut qui reviennent sans cesse dans les questions. Relisez-les la veille de chaque épreuve.</p>
+  <div class="actions"><button class="btn ghost" onclick="print()">Imprimer ou PDF</button></div>
+  ${window.MEMO.map(([t, rows]) => `<h2>${esc(t)}</h2><table class="stack"><tbody>${rows.map(r => `<tr><td style="width:38%"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table>`).join("")}`;
+}
+
+/* ---------- Simulateur VRP ---------- */
+let SIM = null, SIMHIST = [], SIMMISSION = 0;
+function sim() {
+  SIM ??= window.VRPSim.newSim();
+  const M = window.SIM_MISSIONS;
+  app.innerHTML = `<h1>Simulateur VRP</h1><p class="lead">Un terminal Huawei simplifié : les vues, les invites, la configuration qui se construit et les principaux <code>display</code>. Tapez <code>?</code> pour voir les commandes de la vue. Il ne fait pas circuler de paquets : pour les tests de bout en bout, utilisez eNSP.</p>
+  <div class="chips">${M.map((m, i) => `<button class="chip ${i === SIMMISSION ? "on" : ""}" data-m="${i}">Mission ${i + 1} · ${esc(m.title)}</button>`).join("")}</div>
+  <h2>${esc(M[SIMMISSION].task)}</h2>
+  <div class="term" id="simterm"><div id="simlog" style="white-space:pre-wrap;max-height:380px;overflow:auto"></div><div class="line"><label id="simp"></label><input id="simin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande"></div></div>
+  <div class="actions"><button class="btn" id="simck">Vérifier la mission</button><button class="btn ghost" id="simcfg">display current-configuration</button><button class="btn ghost" id="simrs">Repartir de zéro</button></div>
+  <div id="simres"></div>`;
+  const log = $("#simlog"), inp = $("#simin"), draw = () => { log.textContent = SIMHIST.join("\n"); log.scrollTop = log.scrollHeight; $("#simp").textContent = window.VRPSim.prompt(SIM); };
+  draw(); inp.focus();
+  let hi = -1; const typed = [];
+  inp.onkeydown = e => {
+    if (e.key === "Enter") { const v = inp.value; SIMHIST.push(window.VRPSim.prompt(SIM) + v); const out = window.VRPSim.exec(SIM, v); if (out) SIMHIST.push(out); if (v.trim()) typed.push(v); hi = typed.length; inp.value = ""; draw(); const d = today(); if (!DB.days.includes(d)) { DB.days.push(d); save(); } }
+    if (e.key === "ArrowUp" && typed.length) { hi = Math.max(0, hi - 1); inp.value = typed[hi]; e.preventDefault(); }
+    if (e.key === "ArrowDown" && typed.length) { hi = Math.min(typed.length, hi + 1); inp.value = typed[hi] || ""; e.preventDefault(); }
+  };
+  $("#simterm").onclick = () => inp.focus();
+  $("#simcfg").onclick = () => { SIMHIST.push(window.VRPSim.render(SIM)); draw(); };
+  $("#simrs").onclick = () => { SIM = window.VRPSim.newSim(); SIMHIST = []; draw(); $("#simres").innerHTML = ""; };
+  $("#simck").onclick = () => { const r = M[SIMMISSION].check(SIM), ok = r.every(x => x[0]);
+    $("#simres").innerHTML = `<div class="week">${r.map(x => `<div class="${x[0] ? "ok" : "ko"}">${x[0] ? "✔" : "✘"} ${esc(x[1])}</div>`).join("")}${ok ? `<p class="ok">Mission réussie.</p>` : ""}</div>`; };
+  app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { SIMMISSION = +b.dataset.m; sim(); });
 }
 
 go();
